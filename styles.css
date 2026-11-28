@@ -13,3 +13,25 @@
 .sidebar-close{display:none;border:0;background:#e4e6eb;color:#1c1e21;border-radius:50%;width:38px;height:38px;font-size:26px;line-height:1;align-self:flex-end;cursor:pointer;margin:-4px 2px 12px}
 .sidebar-backdrop{display:none}
 @media(max-width:900px){.sidebar.open{transform:translateX(0);z-index:41}.sidebar-close{display:flex;align-items:center;justify-content:center}.sidebar-backdrop.active{display:block;position:fixed;inset:0;background:rgba(0,0,0,.42);border:0;padding:0;margin:0;z-index:40;cursor:pointer}}
+
+/* Écran d'accueil JDNEXIA : animation courte puis connexion */
+body{min-height:100vh}
+.login-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 0%,#e7f1ff 0,transparent 48%),#f0f2f5}
+.login-screen .auth-card{width:min(430px,100%);animation:loginEnter .65s cubic-bezier(.2,.8,.2,1) both}
+.login-screen .auth-logo{justify-content:center;margin-bottom:26px}
+.login-screen .auth-logo .brand-mark{width:42px;height:42px;border-radius:13px}
+.login-screen .auth-logo b{font-size:21px;letter-spacing:-.5px}
+.login-screen .auth-card h2{text-align:center}
+.login-screen .auth-card>p{text-align:center}
+#splash-screen{position:fixed;inset:0;z-index:200;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;animation:splashOut .55s ease 1.65s forwards;pointer-events:none}
+.splash-mark{width:68px;height:68px;display:grid;place-items:center;border-radius:20px;background:linear-gradient(145deg,#1877f2,#0755c9);color:#fff;font-size:38px;font-weight:800;box-shadow:0 12px 35px #1877f244;animation:markPop .65s cubic-bezier(.2,.9,.3,1.4) both}
+.splash-word{font-size:30px;font-weight:800;letter-spacing:-1.4px;color:#172b4d;animation:wordRise .6s .18s both}
+.splash-word span{color:#1877f2}
+.splash-line{width:105px;height:3px;border-radius:4px;background:#e4edfa;overflow:hidden;position:relative}
+.splash-line:after{content:"";position:absolute;inset:0;background:#1877f2;transform:scaleX(0);transform-origin:left;animation:lineLoad 1.15s .3s ease forwards}
+@keyframes markPop{from{opacity:0;transform:scale(.55) rotate(-12deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes wordRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes lineLoad{to{transform:scaleX(1)}}
+@keyframes splashOut{to{opacity:0;visibility:hidden}}
+@keyframes loginEnter{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){#splash-screen,.splash-mark,.splash-word,.splash-line:after,.login-screen .auth-card{animation-duration:.01ms!important;animation-delay:0ms!important}}
