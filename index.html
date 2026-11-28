@@ -13,7 +13,7 @@
 <div class="auth-switch"><button type="button" class="active" data-auth="login">Se connecter</button><button type="button" data-auth="signup">Créer un compte</button></div>
 <h2 id="auth-title">Bienvenue sur JDNEXIA</h2><p id="auth-desc">Connectez-vous pour accéder à votre espace.</p>
 <form id="auth-form">
-<div id="signup-fields" class="hidden"><label>Nom complet<input name="full_name" autocomplete="name" placeholder="Votre nom complet" disabled></label></div>
+<div id="signup-fields" class="hidden"><label>Nom complet<input name="full_name" autocomplete="name" placeholder="Votre nom complet" disabled></label><div class="signup-path"><p class="signup-path-title">Que souhaitez-vous faire ?</p><div class="auth-switch"><button type="button" class="active" data-signup-path="create">Créer une entreprise</button><button type="button" data-signup-path="join">Rejoindre une entreprise</button></div><div id="signup-create-fields"><label>Nom de l’entreprise<input name="signup_org_name" placeholder="Ex. JDN Agency" disabled></label></div><div id="signup-join-fields" class="hidden"><label>Code de l’entreprise<input name="signup_join_code" placeholder="Code communiqué par le PDG" autocomplete="off" autocapitalize="characters" disabled></label></div></div></div>
 <label>Adresse e-mail<input name="email" type="email" autocomplete="email" required placeholder="nom@exemple.com"></label>
 <label>Mot de passe<input name="password" type="password" minlength="8" autocomplete="current-password" required placeholder="8 caractères minimum"></label>
 <button id="auth-submit" type="submit" class="btn btn-blue full">Se connecter</button>
