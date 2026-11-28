@@ -101,15 +101,20 @@ async function authSubmit(e){
    const email=String(f.get("email")||"").trim().toLowerCase();
    const {data,error}=await db.auth.signUp({email,password:f.get("password"),options:{data:{full_name:f.get("full_name")}}});
    if(error)throw error;
-   if(data.session){await db.auth.signOut();throw new Error("La confirmation par e-mail n’est pas activée dans Supabase. Activez « Confirm email » pour rendre le code obligatoire.");}
    if(!data.user)throw new Error("La création du compte n’a pas abouti. Vérifiez l’adresse e-mail puis réessayez.");
-   showVerification(email);
+   if(!data.session)throw new Error("La confirmation par e-mail est encore activée dans Supabase. Désactivez « Confirmez votre email » pour permettre l'accès direct.");
+   state.completingSignup=true;
+   state.user=data.user;
+   localStorage.removeItem("jdnexia_pending_email");
+   await finishSignupPath();
+   state.completingSignup=false;
+   hideVerification();
    say("");
   }else{
    const {data,error}=await db.auth.signInWithPassword({email:f.get("email"),password:f.get("password")});
    if(error)throw error;state.user=data.user;await profileLoad();if(!state.profile?.organization_id)await finishSignupPath();
   }
- }catch(err){console.error("JDNEXIA auth",err);say(err.message||"Une erreur est survenue.",true)}
+ }catch(err){state.completingSignup=false;console.error("JDNEXIA auth",err);say(err.message||"Une erreur est survenue.",true)}
  finally{btn.disabled=false;btn.textContent=state.authMode==="signup"?"Créer mon compte":"Se connecter"}
 }
 async function finishSignupPath(){const raw=localStorage.getItem("jdnexia_signup_path");if(!raw){await profileLoad();return}let choice;try{choice=JSON.parse(raw)}catch(_){localStorage.removeItem("jdnexia_signup_path");await profileLoad();return}if(state.profile?.organization_id){localStorage.removeItem("jdnexia_signup_path");await profileLoad();return}if(choice.path==="create"){const result=await db.rpc("create_organization",{org_name:choice.orgName,desired_code:generateOrgCode()});if(result.error)throw result.error;localStorage.removeItem("jdnexia_signup_path");await profileLoad();if(state.org?.join_code)toast("Entreprise créée. Code à partager : "+state.org.join_code)}else{const result=await db.rpc("join_organization",{code:choice.joinCode});if(result.error)throw result.error;localStorage.removeItem("jdnexia_signup_path");await profileLoad();if(state.profile?.approval_status==="pending"){showPublic();say("Demande envoyée au PDG. Vous pourrez accéder à l’entreprise après validation.")}}}
