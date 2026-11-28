@@ -78,8 +78,7 @@ async function verifySignupCode(e){
   if(!data.session||!data.user)throw new Error("Le code n’a pas permis d’ouvrir votre session. Demandez un nouveau code.");
   state.user=data.user;
   await finishSignupPath();
-  localStorage.removeItem("jdnexia_pending_email");state.pendingVerificationEmail=null;
-  $("#verify-view").classList.add("hidden");
+  hideVerification();
   state.completingSignup=false;
  }catch(err){state.completingSignup=false;console.error("JDNEXIA email verification",err);msg.textContent=err.message||"Code incorrect ou expiré.";msg.classList.add("error")}
  finally{btn.disabled=false;btn.textContent="Vérifier mon code"}
