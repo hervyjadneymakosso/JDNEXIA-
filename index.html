@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1877f2"><meta name="description" content="JDNEXIA — plateforme de gestion des équipes, dépôts et commissions.">
+<link rel="manifest" href="manifest.webmanifest"><title>JDNEXIA</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="toast-root" aria-live="polite"></div>
+<header class="public-header"><a class="brand" href="#"><span class="brand-mark">J</span>JDN<span>EXIA</span></a><nav><a href="#features">Fonctionnalités</a><a href="terms.html">Conditions</a><a href="privacy.html">Confidentialité</a></nav><button id="header-login" class="btn btn-blue">Connexion</button></header>
+<main id="public-view" class="public-layout">
+<section class="hero">
+<div class="eyebrow">GESTION • ÉQUIPE • PERFORMANCE</div>
+<h1>Ensemble, faisons avancer <span>vos résultats.</span></h1>
+<p>La plateforme qui vous aide à suivre les activités, organiser votre équipe et gérer les dépôts et commissions en toute simplicité.</p>
+<div class="hero-points"><div><b>✓</b><span>Suivi des dépôts et validations</span></div><div><b>✓</b><span>Objectifs et taux de commission</span></div><div><b>✓</b><span>Gestion des membres et annonces</span></div></div>
+<div class="hero-note">JDNEXIA — Une équipe. Des objectifs. Des résultats.</div>
+</section>
+<section class="auth-wrap"><div class="auth-card">
+<div class="auth-logo"><span class="brand-mark">J</span><div><b>JDNEXIA</b><small>Votre espace de travail</small></div></div>
+<div class="auth-switch"><button class="active" data-auth="login">Se connecter</button><button data-auth="signup">Créer un compte</button></div>
+<h2 id="auth-title">Bienvenue sur JDNEXIA</h2><p id="auth-desc">Connectez-vous pour accéder à votre espace.</p>
+<form id="auth-form">
+<div id="signup-fields" class="hidden"><label>Nom complet<input name="full_name" autocomplete="name" placeholder="Votre nom complet"></label><label>Code d'invitation (facultatif)<input name="join_code" placeholder="Code fourni par votre responsable"></label></div>
+<label>Adresse e-mail<input name="email" type="email" autocomplete="email" required placeholder="nom@exemple.com"></label>
+<label>Mot de passe<input name="password" type="password" minlength="8" autocomplete="current-password" required placeholder="8 caractères minimum"></label>
+<button id="auth-submit" class="btn btn-blue full">Se connecter</button>
+</form>
+<button id="forgot-btn" class="link-btn">Mot de passe oublié ?</button>
+<p class="legal-small">En continuant, vous acceptez nos <a href="terms.html">Conditions d’utilisation</a> et notre <a href="privacy.html">Politique de confidentialité</a>.</p>
+<div id="auth-message" class="message" role="status"></div>
+</div></section>
+</main>
+<section id="features" class="features"><h2>Tout votre espace au même endroit</h2><div class="feature-grid"><article><b>01</b><h3>Activité</h3><p>Déclarez les dépôts, ajoutez une preuve et consultez leur statut.</p></article><article><b>02</b><h3>Équipe</h3><p>Invitez les membres, gérez les accès et suivez les performances.</p></article><article><b>03</b><h3>Commissions</h3><p>Configurez les objectifs, les taux et les bonus mensuels.</p></article></div></section>
+<div id="app-view" class="hidden">
+<aside class="sidebar" id="sidebar"><a class="brand side-brand" href="#"><span class="brand-mark">J</span>JDN<span>EXIA</span></a><div id="org-name" class="org-name">Mon espace</div><nav id="side-nav"></nav><div class="side-bottom"><div id="user-mini"></div><button id="logout-btn" class="nav-link">↪ Déconnexion</button></div></aside>
+<section class="workspace"><header class="app-header"><button id="menu-btn" class="icon-btn">☰</button><div><small>JDNEXIA</small><h1 id="page-title">Vue d’ensemble</h1></div><div class="header-actions"><button id="refresh-btn" class="icon-btn" title="Actualiser">↻</button><button id="settings-shortcut" class="avatar">J</button></div></header><div id="page-content" class="page-content"></div></section>
+</div>
+<div id="setup-view" class="overlay hidden"><div class="setup-card"><div class="auth-logo"><span class="brand-mark">J</span><b>Configurer votre espace</b></div><h2>Bienvenue dans votre équipe</h2><p>Créez votre espace de travail ou rejoignez celui de votre responsable.</p><div class="auth-switch"><button class="active" data-setup="create">Créer un espace</button><button data-setup="join">Rejoindre</button></div><form id="setup-form"><div id="create-fields"><label>Nom de l’entreprise / équipe<input name="org_name" required placeholder="Ex. JDN Distribution"></label><label>Code d’accès à créer<input name="join_code" required minlength="4" placeholder="Ex. JDN2026"></label></div><div id="join-fields" class="hidden"><label>Code d’invitation<input name="join_code2" placeholder="Code donné par votre responsable"></label></div><button class="btn btn-blue full">Continuer</button></form><div id="setup-message" class="message"></div></div></div>
+<div id="modal-root"></div>
+<footer class="public-footer">© 2026 JDNEXIA · <a href="terms.html">Conditions d’utilisation</a> · <a href="privacy.html">Confidentialité</a> · <a href="help.html">Aide</a></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script>
+</body></html>

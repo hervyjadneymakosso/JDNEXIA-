@@ -1,0 +1,9 @@
+{
+  "name": "JDNEXIA",
+  "short_name": "JDNEXIA",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f0f2f5",
+  "theme_color": "#1877f2",
+  "icons": []
+}
