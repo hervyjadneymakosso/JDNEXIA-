@@ -10,7 +10,7 @@
 <main id="public-view" class="login-screen">
 <section class="auth-wrap"><div class="auth-card">
 <div class="auth-logo"><span class="brand-mark">J</span><div><b>JDNEXIA</b><small>Votre espace de travail</small></div></div>
-<div class="auth-switch"><button type="button" class="active" data-auth="login">Se connecter</button><button type="button" data-auth="signup">Créer un compte</button></div>
+<div class="auth-switch" id="auth-switch"><button type="button" class="active" data-auth="login">Se connecter</button><button type="button" data-auth="signup">Créer un compte</button></div>
 <h2 id="auth-title">Bienvenue sur JDNEXIA</h2><p id="auth-desc">Connectez-vous pour accéder à votre espace.</p>
 <form id="auth-form">
 <div id="signup-fields" class="hidden"><label>Nom complet<input name="full_name" autocomplete="name" placeholder="Votre nom complet" disabled></label><div class="signup-path"><p class="signup-path-title">Que souhaitez-vous faire ?</p><div class="auth-switch"><button type="button" class="active" data-signup-path="create">Créer une entreprise</button><button type="button" data-signup-path="join">Rejoindre une entreprise</button></div><div id="signup-create-fields"><label>Nom de l’entreprise<input name="signup_org_name" placeholder="Ex. JDN Agency" disabled></label></div><div id="signup-join-fields" class="hidden"><label>Code de l’entreprise<input name="signup_join_code" placeholder="Code communiqué par le PDG" autocomplete="off" autocapitalize="characters" disabled></label></div></div></div>
@@ -18,6 +18,19 @@
 <label>Mot de passe<input name="password" type="password" minlength="8" autocomplete="current-password" required placeholder="8 caractères minimum"></label>
 <button id="auth-submit" type="submit" class="btn btn-blue full">Se connecter</button>
 </form>
+<section id="verify-view" class="hidden">
+ <div class="verify-icon">✉</div>
+ <h2>Vérifiez votre adresse e-mail</h2>
+ <p>Nous avons envoyé un code de vérification à 6 chiffres à :</p>
+ <p id="verify-email" class="verify-email"></p>
+ <form id="verify-form">
+ <label>Code reçu par e-mail<input id="verify-token" name="token" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required placeholder="000000"></label>
+ <button id="verify-submit" type="submit" class="btn btn-blue full">Vérifier mon code</button>
+ </form>
+ <button id="resend-code" type="button" class="link-btn">Renvoyer le code</button>
+ <button id="back-to-auth" type="button" class="link-btn">Retour à la connexion</button>
+ <div id="verify-message" class="message" role="status"></div>
+ </section>
 <button id="forgot-btn" type="button" class="link-btn">Mot de passe oublié ?</button>
 <p class="legal-small">En continuant, vous acceptez nos <a href="terms.html">Conditions d’utilisation</a> et notre <a href="privacy.html">Politique de confidentialité</a>.</p>
 <div id="auth-message" class="message" role="status"></div>
