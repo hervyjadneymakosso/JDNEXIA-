@@ -40,3 +40,12 @@ body{min-height:100vh}
 .setup-choice-note{display:grid;gap:6px;padding:13px 14px;margin-top:15px;border:1px solid #dbeafe;border-radius:9px;background:#f5f9ff;color:#344054;line-height:1.5}.setup-choice-note b{color:#172b4d}.setup-choice-note span{font-size:13px;color:#596579}.setup-card .auth-switch{margin-top:12px}.setup-card #setup-form{margin-top:15px}.setup-card #setup-submit{margin-top:5px}
 
 .signup-path{margin:14px 0 8px;padding:13px;border:1px solid var(--border,#e5e7eb);border-radius:12px}.signup-path-title{margin:0 0 9px;font-weight:650;color:var(--text,#172033)}.signup-path .auth-switch{margin-bottom:12px}.signup-path label{margin-top:10px}
+
+/* Vérification de l'adresse e-mail par code OTP */
+#verify-view{text-align:center;margin-top:18px}
+#verify-view>p{color:var(--muted);line-height:1.5}
+#verify-view form{text-align:left}
+#verify-view input{text-align:center;font-size:25px;letter-spacing:9px;font-weight:800}
+.verify-icon{width:54px;height:54px;margin:14px auto;border-radius:50%;display:grid;place-items:center;background:#e7f3ff;color:var(--blue);font-size:25px}
+.verify-email{font-weight:800;color:var(--ink)!important;overflow-wrap:anywhere}
+#verify-view .link-btn{display:block;width:100%;text-align:center}
