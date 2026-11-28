@@ -72,10 +72,11 @@ async function verifySignupCode(e){
  btn.disabled=true;btn.textContent="Vérification…";
  const msg=$("#verify-message");msg.textContent="Vérification du code…";msg.classList.remove("error");
  try{
+  state.completingSignup=true;
   const {data,error}=await db.auth.verifyOtp({email:state.pendingVerificationEmail,token,type:"email"});
   if(error)throw error;
   if(!data.session||!data.user)throw new Error("Le code n’a pas permis d’ouvrir votre session. Demandez un nouveau code.");
-  state.completingSignup=true;state.user=data.user;
+  state.user=data.user;
   await finishSignupPath();
   localStorage.removeItem("jdnexia_pending_email");state.pendingVerificationEmail=null;
   $("#verify-view").classList.add("hidden");
