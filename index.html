@@ -7,31 +7,22 @@
 </head>
 <body>
 <div id="toast-root" aria-live="polite"></div>
-<header id="public-header" class="public-header"><a class="brand" href="#"><span class="brand-mark">J</span>JDN<span>EXIA</span></a><nav><a href="#features">Fonctionnalités</a><a href="terms.html">Conditions</a><a href="privacy.html">Confidentialité</a></nav><button id="header-login" class="btn btn-blue">Connexion</button></header>
-<main id="public-view" class="public-layout">
-<section class="hero">
-<div class="eyebrow">GESTION • ÉQUIPE • PERFORMANCE</div>
-<h1>Ensemble, faisons avancer <span>vos résultats.</span></h1>
-<p>La plateforme qui vous aide à suivre les activités, organiser votre équipe et gérer les dépôts et commissions en toute simplicité.</p>
-<div class="hero-points"><div><b>✓</b><span>Suivi des dépôts et validations</span></div><div><b>✓</b><span>Objectifs et taux de commission</span></div><div><b>✓</b><span>Gestion des membres et annonces</span></div></div>
-<div class="hero-note">JDNEXIA — Une équipe. Des objectifs. Des résultats.</div>
-</section>
+<main id="public-view" class="login-screen">
 <section class="auth-wrap"><div class="auth-card">
 <div class="auth-logo"><span class="brand-mark">J</span><div><b>JDNEXIA</b><small>Votre espace de travail</small></div></div>
-<div class="auth-switch"><button class="active" data-auth="login">Se connecter</button><button data-auth="signup">Créer un compte</button></div>
+<div class="auth-switch"><button type="button" class="active" data-auth="login">Se connecter</button><button type="button" data-auth="signup">Créer un compte</button></div>
 <h2 id="auth-title">Bienvenue sur JDNEXIA</h2><p id="auth-desc">Connectez-vous pour accéder à votre espace.</p>
 <form id="auth-form">
-<div id="signup-fields" class="hidden"><label>Nom complet<input name="full_name" autocomplete="name" placeholder="Votre nom complet" required></label></div>
+<div id="signup-fields" class="hidden"><label>Nom complet<input name="full_name" autocomplete="name" placeholder="Votre nom complet" disabled></label></div>
 <label>Adresse e-mail<input name="email" type="email" autocomplete="email" required placeholder="nom@exemple.com"></label>
 <label>Mot de passe<input name="password" type="password" minlength="8" autocomplete="current-password" required placeholder="8 caractères minimum"></label>
-<button id="auth-submit" class="btn btn-blue full">Se connecter</button>
+<button id="auth-submit" type="submit" class="btn btn-blue full">Se connecter</button>
 </form>
-<button id="forgot-btn" class="link-btn">Mot de passe oublié ?</button>
+<button id="forgot-btn" type="button" class="link-btn">Mot de passe oublié ?</button>
 <p class="legal-small">En continuant, vous acceptez nos <a href="terms.html">Conditions d’utilisation</a> et notre <a href="privacy.html">Politique de confidentialité</a>.</p>
 <div id="auth-message" class="message" role="status"></div>
-</div></section>
-</main>
-<section id="public-features" class="features"><h2>Tout votre espace au même endroit</h2><div class="feature-grid"><article><b>01</b><h3>Activité</h3><p>Déclarez les dépôts, ajoutez une preuve et consultez leur statut.</p></article><article><b>02</b><h3>Équipe</h3><p>Invitez les membres, gérez les accès et suivez les performances.</p></article><article><b>03</b><h3>Commissions</h3><p>Configurez les objectifs, les taux et les bonus mensuels.</p></article></div></section>
+</div></section></main>
+<div id="splash-screen" aria-label="JDNEXIA"><div class="splash-mark">J</div><div class="splash-word">JDN<span>EXIA</span></div><div class="splash-line"></div></div>
 <div id="app-view" class="hidden">
 <aside class="sidebar" id="sidebar"><a class="brand side-brand" href="#"><span class="brand-mark">J</span>JDN<span>EXIA</span></a><button id="sidebar-close" class="sidebar-close" type="button" aria-label="Fermer le menu">×</button><div id="org-name" class="org-name">Mon espace</div><nav id="side-nav"></nav><div class="side-bottom"><div id="user-mini"></div><button id="logout-btn" class="nav-link">↪ Déconnexion</button></div></aside><button id="sidebar-backdrop" class="sidebar-backdrop" type="button" aria-label="Fermer le menu"></button>
 <section class="workspace"><header class="app-header"><button id="menu-btn" class="icon-btn">☰</button><div><small>JDNEXIA</small><h1 id="page-title">Vue d’ensemble</h1></div><div class="header-actions"><button id="refresh-btn" class="icon-btn" title="Actualiser">↻</button><button id="settings-shortcut" class="avatar">J</button></div></header><div id="page-content" class="page-content"></div></section>
