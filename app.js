@@ -4,7 +4,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const cfg=window.JDNEXIA_CONFIG||{};
 const clientReady=!!(window.supabase&&cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY);
 const db=clientReady?window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
-const state={user:null,profile:null,org:null,section:"dashboard",authMode:"login",signupPath:"create",setupMode:"create",deposits:[],withdrawals:[],members:[],settings:[],announcements:[],month:new Date().toISOString().slice(0,7)};
+const state={user:null,profile:null,org:null,pendingVerificationEmail:null,completingSignup:false,section:"dashboard",authMode:"login",signupPath:"create",setupMode:"create",deposits:[],withdrawals:[],members:[],settings:[],announcements:[],month:new Date().toISOString().slice(0,7)};
 const money=n=>new Intl.NumberFormat("fr-FR",{maximumFractionDigits:0}).format(Number(n||0))+" FCFA";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const say=(msg,error=false)=>{const el=$("#auth-message");if(el){el.textContent=msg;el.classList.toggle("error",error)}else toast(msg,error)};
@@ -42,15 +42,84 @@ async function payWithdrawal(id){const note=prompt("Note de paiement (facultatif
 function editMember(id){const m=state.members.find(x=>x.id===id);modal("Gérer le membre",`<form id="action-form"><label>Nom<input name="name" value="${esc(m.full_name)}" required></label><label>Rôle<select name="role"><option value="member">Membre</option><option value="manager">Responsable</option><option value="admin">Administrateur</option></select></label><label>Statut<select name="status"><option value="pending">En attente</option><option value="approved">Approuvé</option><option value="suspended">Suspendu</option><option value="rejected">Refusé</option></select></label><label>Zone<input name="zone" value="${esc(m.zone||"")}"></label><button class="btn btn-blue">Enregistrer</button></form>`);const f=$("#action-form");f.role.value=m.role;f.status.value=m.approval_status;f.onsubmit=async e=>{e.preventDefault();const d=new FormData(f),r=await db.from("profiles").update({full_name:d.get("name"),role:d.get("role"),approval_status:d.get("status"),zone:d.get("zone")}).eq("id",id);if(r.error){toast(r.error.message,true);return}$("#modal-root").innerHTML="";await loadData();render();toast("Membre mis à jour")}}
 function editRate(id){const s=state.settings.find(x=>x.member_id===id&&x.month_key===state.month)||{};modal("Objectif et commission",`<form id="action-form"><label>Mois<input name="month" type="month" value="${state.month}" required></label><label>Taux de base (%)<input name="rate" type="number" min="0" max="100" step=".01" value="${s.base_rate??10}" required></label><label>Objectif (FCFA)<input name="target" type="number" min="0" value="${s.target_amount??0}" required></label><label>Bonus objectif atteint (%)<input name="bonus1" type="number" value="${s.bonus_achieved??5}"></label><label>Bonus dépassement (%)<input name="bonus2" type="number" value="${s.bonus_exceeded??10}"></label><label>Seuil dépassement (%)<input name="threshold" type="number" value="${s.exceeded_threshold??150}"></label><label>Plafond (%)<input name="cap" type="number" value="${s.cap_rate??40}"></label><button class="btn btn-blue">Enregistrer</button></form>`);$("#action-form").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),payload={organization_id:state.profile.organization_id,member_id:id,month_key:f.get("month"),base_rate:Number(f.get("rate")),target_amount:Number(f.get("target")),bonus_achieved:Number(f.get("bonus1")),bonus_exceeded:Number(f.get("bonus2")),exceeded_threshold:Number(f.get("threshold")),cap_rate:Number(f.get("cap"))};const r=await db.from("monthly_settings").upsert(payload,{onConflict:"member_id,month_key"});if(r.error){toast(r.error.message,true);return}$("#modal-root").innerHTML="";state.month=payload.month_key;await loadData();render();toast("Paramètres enregistrés")}}
 async function saveProfile(e){e.preventDefault();const f=new FormData(e.target),r=await db.from("profiles").update({full_name:f.get("full_name")}).eq("id",state.user.id);if(r.error){toast(r.error.message,true);return}state.profile.full_name=f.get("full_name");render();toast("Profil enregistré")}
-async function authSubmit(e){e.preventDefault();if(!db){say("Configuration Supabase indisponible. Vérifiez config.js et le chargement de la bibliothèque Supabase.",true);return}const btn=$("#auth-submit"),f=new FormData(e.target);btn.disabled=true;btn.textContent="Veuillez patienter…";say("Communication avec le service sécurisé…");try{if(state.authMode==="signup"){const path=state.signupPath||"create",orgName=String(f.get("signup_org_name")||"").trim(),joinCode=String(f.get("signup_join_code")||"").replace(/\\s+/g,"").toUpperCase();if(path==="create"&&orgName.length<2)throw new Error("Saisissez le nom de votre entreprise.");if(path==="join"&&!joinCode)throw new Error("Saisissez le code communiqué par le PDG.");localStorage.setItem("jdnexia_signup_path",JSON.stringify({path,orgName,joinCode}));const {data,error}=await db.auth.signUp({email:f.get("email"),password:f.get("password"),options:{data:{full_name:f.get("full_name")}}});if(error)throw error;say(data.session?"Compte créé. Configuration de votre espace…":"Compte créé. Confirmez votre adresse e-mail, puis reconnectez-vous pour terminer la configuration.");if(data.session){state.user=data.user;await finishSignupPath()}}else{const {data,error}=await db.auth.signInWithPassword({email:f.get("email"),password:f.get("password")});if(error)throw error;state.user=data.user;await profileLoad();if(!state.profile?.organization_id)await finishSignupPath()}}catch(err){console.error("JDNEXIA auth",err);say(err.message||"Une erreur est survenue.",true)}finally{btn.disabled=false;btn.textContent=state.authMode==="signup"?"Créer mon compte":"Se connecter"}}
+function showVerification(email){
+ state.pendingVerificationEmail=String(email||"").trim().toLowerCase();
+ localStorage.setItem("jdnexia_pending_email",state.pendingVerificationEmail);
+ $("#auth-form").classList.add("hidden");
+ $("#auth-switch").classList.add("hidden");
+ $("#forgot-btn").classList.add("hidden");
+ $("#verify-view").classList.remove("hidden");
+ $("#auth-title").textContent="Confirmez votre e-mail";
+ $("#auth-desc").textContent="Un code à 6 chiffres a été envoyé à votre adresse.";
+ $("#verify-email").textContent=state.pendingVerificationEmail;
+ $("#verify-token").value="";
+ $("#verify-message").textContent="";
+ $("#verify-token").focus();
+}
+function hideVerification(){
+ $("#verify-view").classList.add("hidden");
+ $("#auth-form").classList.remove("hidden");
+ $("#auth-switch").classList.remove("hidden");
+ $("#auth-title").textContent="Bienvenue sur JDNEXIA";
+ $("#auth-desc").textContent="Connectez-vous pour accéder à votre espace.";
+ state.pendingVerificationEmail=null;
+ localStorage.removeItem("jdnexia_pending_email");
+}
+async function verifySignupCode(e){
+ e.preventDefault();
+ const btn=$("#verify-submit"),token=String($("#verify-token").value||"").replace(/\D/g,"");
+ if(token.length!==6){$("#verify-message").textContent="Saisissez le code complet à 6 chiffres.";$("#verify-message").classList.add("error");return}
+ btn.disabled=true;btn.textContent="Vérification…";
+ const msg=$("#verify-message");msg.textContent="Vérification du code…";msg.classList.remove("error");
+ try{
+  const {data,error}=await db.auth.verifyOtp({email:state.pendingVerificationEmail,token,type:"email"});
+  if(error)throw error;
+  if(!data.session||!data.user)throw new Error("Le code n’a pas permis d’ouvrir votre session. Demandez un nouveau code.");
+  state.completingSignup=true;state.user=data.user;
+  await finishSignupPath();
+  localStorage.removeItem("jdnexia_pending_email");state.pendingVerificationEmail=null;
+  $("#verify-view").classList.add("hidden");
+  state.completingSignup=false;
+ }catch(err){state.completingSignup=false;console.error("JDNEXIA email verification",err);msg.textContent=err.message||"Code incorrect ou expiré.";msg.classList.add("error")}
+ finally{btn.disabled=false;btn.textContent="Vérifier mon code"}
+}
+async function resendSignupCode(){
+ const btn=$("#resend-code"),msg=$("#verify-message");btn.disabled=true;msg.textContent="Envoi du nouveau code…";msg.classList.remove("error");
+ try{const {error}=await db.auth.resend({type:"signup",email:state.pendingVerificationEmail});if(error)throw error;msg.textContent="Un nouveau code vient d’être envoyé. Vérifiez aussi vos courriers indésirables."}
+ catch(err){msg.textContent=err.message||"Impossible de renvoyer le code.";msg.classList.add("error")}
+ finally{btn.disabled=false}
+}
+async function authSubmit(e){
+ e.preventDefault();if(!db){say("Configuration Supabase indisponible. Vérifiez config.js et le chargement de la bibliothèque Supabase.",true);return}
+ const btn=$("#auth-submit"),f=new FormData(e.target);btn.disabled=true;btn.textContent="Veuillez patienter…";say("Communication avec le service sécurisé…");
+ try{
+  if(state.authMode==="signup"){
+   const path=state.signupPath||"create",orgName=String(f.get("signup_org_name")||"").trim(),joinCode=String(f.get("signup_join_code")||"").replace(/\s+/g,"").toUpperCase();
+   if(path==="create"&&orgName.length<2)throw new Error("Saisissez le nom de votre entreprise.");
+   if(path==="join"&&!joinCode)throw new Error("Saisissez le code communiqué par le PDG.");
+   localStorage.setItem("jdnexia_signup_path",JSON.stringify({path,orgName,joinCode}));
+   const email=String(f.get("email")||"").trim().toLowerCase();
+   const {data,error}=await db.auth.signUp({email,password:f.get("password"),options:{data:{full_name:f.get("full_name")}}});
+   if(error)throw error;
+   if(data.session){await db.auth.signOut();throw new Error("La confirmation par e-mail n’est pas activée dans Supabase. Activez « Confirm email » pour rendre le code obligatoire.");}
+   if(!data.user)throw new Error("La création du compte n’a pas abouti. Vérifiez l’adresse e-mail puis réessayez.");
+   showVerification(email);
+   say("");
+  }else{
+   const {data,error}=await db.auth.signInWithPassword({email:f.get("email"),password:f.get("password")});
+   if(error)throw error;state.user=data.user;await profileLoad();if(!state.profile?.organization_id)await finishSignupPath();
+  }
+ }catch(err){console.error("JDNEXIA auth",err);say(err.message||"Une erreur est survenue.",true)}
+ finally{btn.disabled=false;btn.textContent=state.authMode==="signup"?"Créer mon compte":"Se connecter"}
+}
 async function finishSignupPath(){const raw=localStorage.getItem("jdnexia_signup_path");if(!raw){await profileLoad();return}let choice;try{choice=JSON.parse(raw)}catch(_){localStorage.removeItem("jdnexia_signup_path");await profileLoad();return}if(state.profile?.organization_id){localStorage.removeItem("jdnexia_signup_path");await profileLoad();return}if(choice.path==="create"){const result=await db.rpc("create_organization",{org_name:choice.orgName,desired_code:generateOrgCode()});if(result.error)throw result.error;localStorage.removeItem("jdnexia_signup_path");await profileLoad();if(state.org?.join_code)toast("Entreprise créée. Code à partager : "+state.org.join_code)}else{const result=await db.rpc("join_organization",{code:choice.joinCode});if(result.error)throw result.error;localStorage.removeItem("jdnexia_signup_path");await profileLoad();if(state.profile?.approval_status==="pending"){showPublic();say("Demande envoyée au PDG. Vous pourrez accéder à l’entreprise après validation.")}}}
 async function setupSubmit(e){e.preventDefault();if(!db||!state.user){const msg=$("#setup-message");msg.textContent="Votre session a expiré. Reconnectez-vous pour continuer.";msg.classList.add("error");return}const f=new FormData(e.target),msg=$("#setup-message"),btn=$("#setup-submit"),creating=state.setupMode==="create";msg.textContent="";msg.classList.remove("error");btn.disabled=true;btn.textContent="Veuillez patienter…";try{if(creating){const orgName=String(f.get("org_name")||"").trim();if(orgName.length<2)throw new Error("Saisissez le nom de votre entreprise.");let result=null;for(let attempt=0;attempt<5;attempt++){const code=String($("#generated-code").value||"").trim().toUpperCase();if(!code)throw new Error("Le code de votre entreprise n’a pas été généré.");result=await db.rpc("create_organization",{org_name:orgName,desired_code:code});if(!result.error)break;const detail=String(result.error.message||"").toLowerCase();if(attempt===4||!(detail.includes("duplicate")||detail.includes("unique")||detail.includes("already exists")))throw result.error;$("#generated-code").value=generateOrgCode()}if(result?.error)throw result.error;msg.textContent="Entreprise créée. Préparation de votre espace…";await profileLoad();if(state.org?.join_code)toast("Entreprise créée. Code à partager : "+state.org.join_code)}else{const code=String(f.get("join_code2")||"").replace(/\s+/g,"").toUpperCase();if(!code)throw new Error("Saisissez le code communiqué par le PDG.");const result=await db.rpc("join_organization",{code});if(result.error)throw result.error;msg.textContent="Demande envoyée au responsable. Vérification de votre accès…";await profileLoad();if(state.profile?.approval_status==="pending"){showPublic();say("Votre demande a bien été envoyée au PDG de l’entreprise. Vous pourrez accéder à l’espace après son approbation.")}}}catch(err){console.error("JDNEXIA setup",err);msg.textContent=err.message||"Impossible de terminer cette opération. Réessayez.";msg.classList.add("error")}finally{btn.disabled=false;btn.textContent=creating?"Créer mon entreprise":"Envoyer ma demande"}}
-async function start(){showPublic();setAuthMode("login");if(!clientReady){say("Supabase n’est pas configuré. Vérifiez config.js et la connexion Internet.",true);return}try{const {data,error}=await db.auth.getSession();if(error)throw error;if(data.session){state.user=data.session.user;await profileLoad()}db.auth.onAuthStateChange((_event,session)=>{if(session){state.user=session.user;setTimeout(()=>profileLoad().catch(e=>{showPublic();say(e.message,true)}),0)}else{state.user=null;state.profile=null;state.org=null;showPublic()}})}catch(err){console.error(err);say("Service temporairement indisponible : "+err.message,true)}}
+async function start(){showPublic();setAuthMode("login");if(!clientReady){say("Supabase n’est pas configuré. Vérifiez config.js et la connexion Internet.",true);return}try{const {data,error}=await db.auth.getSession();if(error)throw error;if(data.session){state.user=data.session.user;await profileLoad()}else{const pending=localStorage.getItem("jdnexia_pending_email");if(pending)showVerification(pending)}db.auth.onAuthStateChange((_event,session)=>{if(state.completingSignup)return;if(session){state.user=session.user;setTimeout(()=>profileLoad().catch(e=>{showPublic();say(e.message,true)}),0)}else{state.user=null;state.profile=null;state.org=null;showPublic()}})}catch(err){console.error(err);say("Service temporairement indisponible : "+err.message,true)}}
 $$("[data-auth]").forEach(b=>b.addEventListener("click",()=>setAuthMode(b.dataset.auth)));
 $$("[data-setup]").forEach(b=>b.addEventListener("click",()=>{state.setupMode=b.dataset.setup;$$("[data-setup]").forEach(x=>x.classList.toggle("active",x===b));const creating=state.setupMode==="create";$("#create-fields").classList.toggle("hidden",!creating);$("#join-fields").classList.toggle("hidden",creating);$("#create-note").classList.toggle("hidden",!creating);$("#join-note").classList.toggle("hidden",creating);$("#create-fields").querySelectorAll("input").forEach(x=>{x.disabled=!creating;x.required=creating});$("#join-fields").querySelectorAll("input").forEach(x=>{x.disabled=creating;x.required=!creating});$("#setup-submit").textContent=creating?"Créer mon entreprise":"Envoyer ma demande";$("#setup-message").textContent="";$("#setup-message").classList.remove("error");if(creating)$("#generated-code").value=generateOrgCode()}));
 $("#copy-generated-code").onclick=()=>{const value=$("#generated-code").value;if(navigator.clipboard&&value)navigator.clipboard.writeText(value).then(()=>toast("Code unique copié")).catch(()=>toast("Copie impossible",true))};
 $$("[data-signup-path]").forEach(b=>b.addEventListener("click",()=>setSignupPath(b.dataset.signupPath)));
-$("#auth-form").addEventListener("submit",authSubmit);$("#setup-form").addEventListener("submit",setupSubmit);$("#forgot-btn").onclick=async()=>{const email=$("#auth-form input[name=email]").value;if(!email){say("Saisissez d’abord votre adresse e-mail.",true);return}const r=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin});say(r.error?r.error.message:"Un lien de réinitialisation a été envoyé si cette adresse existe.");};
+$("#auth-form").addEventListener("submit",authSubmit);$("#verify-form").addEventListener("submit",verifySignupCode);$("#resend-code").onclick=resendSignupCode;$("#back-to-auth").onclick=()=>{hideVerification();setAuthMode("login")};$("#setup-form").addEventListener("submit",setupSubmit);$("#forgot-btn").onclick=async()=>{const email=$("#auth-form input[name=email]").value;if(!email){say("Saisissez d’abord votre adresse e-mail.",true);return}const r=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin});say(r.error?r.error.message:"Un lien de réinitialisation a été envoyé si cette adresse existe.");};
 $("#logout-btn").onclick=async()=>{if(db)await db.auth.signOut();showPublic()};$("#refresh-btn").onclick=async()=>{try{await loadData();render();toast("Données actualisées")}catch(e){toast(e.message,true)}};$("#settings-shortcut").onclick=()=>{state.section="settings";render()};function closeSidebar(){ $("#sidebar").classList.remove("open"); $("#sidebar-backdrop").classList.remove("active"); $("#menu-btn").setAttribute("aria-expanded","false"); }
 function toggleSidebar(){ const open=!$("#sidebar").classList.contains("open"); $("#sidebar").classList.toggle("open",open); $("#sidebar-backdrop").classList.toggle("active",open); $("#menu-btn").setAttribute("aria-expanded",String(open)); }
 $("#menu-btn").setAttribute("aria-expanded","false");
