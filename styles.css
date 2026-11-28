@@ -35,3 +35,6 @@ body{min-height:100vh}
 @keyframes splashOut{to{opacity:0;visibility:hidden}}
 @keyframes loginEnter{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){#splash-screen,.splash-mark,.splash-word,.splash-line:after,.login-screen .auth-card{animation-duration:.01ms!important;animation-delay:0ms!important}}
+
+/* Choix du parcours d’inscription */
+.setup-choice-note{display:grid;gap:6px;padding:13px 14px;margin-top:15px;border:1px solid #dbeafe;border-radius:9px;background:#f5f9ff;color:#344054;line-height:1.5}.setup-choice-note b{color:#172b4d}.setup-choice-note span{font-size:13px;color:#596579}.setup-card .auth-switch{margin-top:12px}.setup-card #setup-form{margin-top:15px}.setup-card #setup-submit{margin-top:5px}
